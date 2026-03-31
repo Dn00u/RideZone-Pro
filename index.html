@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>RideZone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+}
+
+/* MENU */
+.menu-btn{
+position:fixed;
+top:15px;
+left:15px;
+background:#00ffd5;
+color:black;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+z-index:1000;
+font-weight:bold;
+}
+
+.menu{
+position:fixed;
+top:0;
+left:-260px;
+width:260px;
+height:100%;
+background:#111;
+padding:20px;
+transition:0.3s;
+}
+
+.menu a{
+display:block;
+margin:12px 0;
+cursor:pointer;
+}
+
+.menu.open{
+left:0;
+}
+
+/* CONTENT */
+.section{
+display:none;
+padding:20px;
+text-align:center;
+}
+
+.active{
+display:block;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(10px);
+padding:15px;
+margin:15px auto;
+border-radius:15px;
+max-width:400px;
+}
+
+button{
+background:#00ffd5;
+border:none;
+padding:10px;
+margin:5px;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+input{
+padding:10px;
+margin:5px;
+border-radius:8px;
+border:none;
+width:80%;
+}
+
+.speed{
+font-size:30px;
+margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="menu-btn" onclick="toggleMenu()">☰</div>
+
+<div class="menu" id="menu">
+<h3>🚴 RideZone</h3>
+<a onclick="show('home')">🏠 Accueil</a>
+<a onclick="show('defi')">🎯 Défis</a>
+<a onclick="show('repair')">🔧 Réparation</a>
+<a onclick="show('tips')">💡 Astuces</a>
+<a onclick="show('spots')">📍 Spots</a>
+<a onclick="show('random')">🎲 Spot random</a>
+<a onclick="show('speed')">🚴 Vitesse</a>
+</div>
+
+<!-- ACCUEIL -->
+<div id="home" class="section active">
+<h1>🚴 RideZone</h1>
+<p>🔥 Ton app bikelife complète</p>
+</div>
+
+<!-- DEFI -->
+<div id="defi" class="section">
+<div class="card">
+<h2>🎯 Objectif du jour</h2>
+<div id="objectif"></div>
+</div>
+</div>
+
+<!-- REPAIR -->
+<div id="repair" class="section">
+<div class="card">
+<h2>🔧 Assistant Vélo</h2>
+<button onclick="diag('frein')">Frein</button>
+<button onclick="diag('chaine')">Chaîne</button>
+<button onclick="diag('vitesse')">Vitesses</button>
+<div id="repairResult"></div>
+</div>
+</div>
+
+<!-- ASTUCES -->
+<div id="tips" class="section">
+<div class="card">
+<h2>💡 Astuce</h2>
+<div id="astuce">Clique 👇</div>
+<button onclick="newTip()">Nouvelle</button>
+</div>
+</div>
+
+<!-- SPOTS -->
+<div id="spots" class="section">
+<div class="card">
+<h2>📍 Ajouter spot</h2>
+<input id="name" placeholder="Nom"><br>
+<input id="city" placeholder="Ville"><br>
+<button onclick="addSpot()">Ajouter</button>
+</div>
+
+<div id="list"></div>
+</div>
+
+<!-- RANDOM -->
+<div id="random" class="section">
+<div class="card">
+<h2>🎲 Spot aléatoire</h2>
+<div id="randSpot"></div>
+<button onclick="randomSpot()">Générer</button>
+</div>
+</div>
+
+<!-- SPEED -->
+<div id="speed" class="section">
+<div class="card">
+<h2>🚴 Compteur</h2>
+
+<div class="speed" id="speedVal">0 km/h</div>
+<div>Max : <span id="maxSpeed">0</span> km/h</div>
+
+<button onclick="startSpeed()">Start</button>
+<button onclick="stopSpeed()">Stop</button>
+
+</div>
+</div>
+
+<script>
+
+// MENU
+function toggleMenu(){
+document.getElementById("menu").classList.toggle("open");
+}
+
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+toggleMenu();
+}
+
+// OBJECTIF
+let defis = [
+"🔥 Wheelie 10s",
+"🚴 50m wheelie",
+"🎯 3 wheelies",
+"💪 1 main 3s"
+];
+
+document.getElementById("objectif").innerText =
+defis[new Date().getDate()%defis.length];
+
+// REPAIR
+function diag(type){
+let txt="";
+if(type==="frein") txt="🔍 Frein mou → purge ou plaquettes";
+if(type==="chaine") txt="🔍 Chaîne saute → réglage dérailleur";
+if(type==="vitesse") txt="🔍 Vitesses → tension câble";
+document.getElementById("repairResult").innerText=txt;
+}
+
+// ASTUCES
+let astuces=[
+"Regarde loin devant",
+"Utilise le frein arrière",
+"Sois détendu",
+"Pédale fort au départ",
+"Garde une vitesse stable"
+];
+
+function newTip(){
+document.getElementById("astuce").innerText=
+astuces[Math.floor(Math.random()*astuces.length)];
+}
+
+// SPOTS
+let userSpots=JSON.parse(localStorage.getItem("spots"))||[];
+
+function addSpot(){
+let name=document.getElementById("name").value;
+let city=document.getElementById("city").value;
+
+if(!name || !city) return;
+
+userSpots.push({name,city});
+localStorage.setItem("spots",JSON.stringify(userSpots));
+
+display();
+}
+
+function display(){
+let html="";
+userSpots.forEach((s,i)=>{
+html+=`
+<div class="card">
+${s.name} (${s.city})
+<br><br>
+<button onclick="deleteSpot(${i})">❌ Supprimer</button>
+</div>`;
+});
+document.getElementById("list").innerHTML=html;
+}
+display();
+
+function deleteSpot(i){
+userSpots.splice(i,1);
+localStorage.setItem("spots",JSON.stringify(userSpots));
+display();
+}
+
+// RANDOM
+let randoms=["Parking","Route calme","Descente","Zone industrielle"];
+
+function randomSpot(){
+document.getElementById("randSpot").innerText=
+randoms[Math.floor(Math.random()*randoms.length)];
+}
+
+// SPEED
+let watchId;
+let maxSpeed = 0;
+
+function startSpeed(){
+
+if(!navigator.geolocation){
+alert("❌ GPS non supporté");
+return;
+}
+
+watchId = navigator.geolocation.watchPosition(
+function(pos){
+
+let speed = pos.coords.speed;
+
+if(speed === null){
+document.getElementById("speedVal").innerText="0 km/h";
+return;
+}
+
+let kmh = (speed*3.6).toFixed(1);
+
+document.getElementById("speedVal").innerText = kmh + " km/h";
+
+if(kmh > maxSpeed){
+maxSpeed = kmh;
+document.getElementById("maxSpeed").innerText = maxSpeed;
+}
+
+// 🚨 alerte
+if(kmh > 30){
+document.body.style.background = "#550000";
+}else{
+document.body.style.background = "";
+}
+
+},
+function(){
+alert("❌ Active la localisation !");
+},
+{enableHighAccuracy:true}
+);
+}
+
+function stopSpeed(){
+navigator.geolocation.clearWatch(watchId);
+}
+
+</script>
+
+</body>
+</html>
